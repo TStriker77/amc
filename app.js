@@ -1,7 +1,7 @@
-import {filterAssets,normalizeCatalog,formatRatio,historyPoints,cvmCompanyUrl} from './public-core.js';
-import {fetchIndicators,parseBRNumber,simulateOption,rankResults,grossEquivalent,irRate,RULES_CHECKED_AT,sgsDateLabel} from './fixed-income-core.js';
-import {buildPositions,dividendsByTicker,estimateFixedIncome,portfolioReport} from './portfolio-core.js';
-import * as walletStore from './portfolio-store.js';
+import {filterAssets,normalizeCatalog,formatRatio,historyPoints,cvmCompanyUrl} from './public-core.js?v=20261205-cart2';
+import {fetchIndicators,parseBRNumber,simulateOption,rankResults,grossEquivalent,irRate,RULES_CHECKED_AT,sgsDateLabel} from './fixed-income-core.js?v=20261205-cart2';
+import {buildPositions,dividendsByTicker,estimateFixedIncome,portfolioReport} from './portfolio-core.js?v=20261205-cart2';
+import * as walletStore from './portfolio-store.js?v=20261205-cart2';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number.isFinite(n)?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n):'—';
 const pct=n=>Number.isFinite(n)?`${n>0?'+':''}${n.toLocaleString('pt-BR',{maximumFractionDigits:2})}%`:'—';

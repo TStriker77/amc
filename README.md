@@ -96,3 +96,14 @@ Para GitHub Pages, publique também cvm-companies.json junto aos arquivos estát
 
 ### Abrir com dois cliques
 Abra index.html diretamente no navegador. A versão local usa local-app.js, com catálogo e cadastro CVM incluídos, sem servidor. Cotações externas exigem internet e podem ser restringidas pelo navegador ou provedor. Após alterar app.js, public-core.js, fixed-income-core.js, catalog.json ou cvm-companies.json, regenere com: node scripts/build-local.mjs. O acesso HTTP e o GitHub Pages continuam usando app.js como módulo.
+
+## Carteira privada (Supabase)
+
+A rota `#carteira` (link "Minha carteira") mostra a carteira pessoal do dono do site, só depois de login. As páginas públicas continuam sem login.
+
+- **Login e dados:** projeto Supabase `coysndnbjzdslkvvdduv`. O site usa apenas a publishable key (pública por design). As tabelas `operations`, `dividends` e `fixed_income` têm RLS: cada linha só é lida ou alterada pelo próprio usuário. Cadastro público desligado; existe um único usuário.
+- **Banco:** `supabase/schema.sql` (rodar no SQL Editor; pode ser rodado de novo).
+- **Preços:** Edge Function `quotes` (`supabase/functions/quotes/`). Ações e FIIs pela brapi; ativos dos EUA pelo Finnhub; dólar pela série SGS 1 do Banco Central. As chaves ficam em Edge Function Secrets (`BRAPI_TOKEN`, `FINNHUB_TOKEN`), nunca no repositório. A função só responde a usuário logado e tem cache de 15 minutos. Para colar no editor do Supabase: `node scripts/build-quotes-function.mjs` gera `supabase/functions/quotes/dashboard.ts`, arquivo único. Nas configurações da função, "Verify JWT" fica desligado, porque a própria função valida a sessão.
+- **Cálculos:** `portfolio-core.js` (testado em `portfolio-core.test.js`): posições e preço médio a partir das operações, proventos dos últimos 12 meses, estimativa de CDBs pela taxa contratada e relatório de valorização, DY, YoC e rentabilidade total por classe.
+- **Dados pessoais** (posições, proventos) ficam só no Supabase. Não versionar cargas de dados neste repositório público.
+- Em `file://` (`index.html` aberto direto), a carteira mostra um aviso e não funciona.

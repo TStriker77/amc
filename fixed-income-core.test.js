@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseBRNumber,irRate,realRate,annualRateFor,simulateOption,grossEquivalent,rankResults,RULES_CHECKED_AT,parseSgsLatest,fetchIndicators,sgsUrl,SGS_SERIES} from './fixed-income-core.js';
+import {parseBRNumber,irRate,realRate,annualRateFor,simulateOption,grossEquivalent,rankResults,RULES_CHECKED_AT,parseSgsLatest,fetchIndicators,sgsUrl,SGS_SERIES,sgsDateLabel} from './fixed-income-core.js';
 test('parseBRNumber aceita formato brasileiro',()=>{assert.equal(parseBRNumber('10,5'),10.5);assert.equal(parseBRNumber('1.000,50'),1000.5);assert.equal(parseBRNumber(' 12 '),12);assert.equal(parseBRNumber(''),null);assert.equal(parseBRNumber('abc'),null);});
 test('irRate respeita as fronteiras',()=>{assert.equal(irRate(180),0.225);assert.equal(irRate(181),0.20);assert.equal(irRate(360),0.20);assert.equal(irRate(361),0.175);assert.equal(irRate(720),0.175);assert.equal(irRate(721),0.15);});
 test('realRate pode ser negativa',()=>{assert.ok(Math.abs(realRate(0.15,0.05)-0.0952381)<1e-6);assert.ok(realRate(0.04,0.06)<0);});
@@ -17,3 +17,4 @@ test('indicadores com falha viram null e registram erro',async()=>{const fake=as
 test('resposta HTTP de erro vira null',async()=>{const s=await fetchIndicators(async()=>({ok:false,status:503,json:async()=>[]}));assert.equal(s.selic,null);assert.equal(s.errors.length,4);});
 test('grossEquivalent empata com o isento em qualquer prazo',()=>{const ind={selic:0.15,cdi:0.149,ipca12m:0.05};for(const m of [6,24,60]){const lci=simulateOption({id:'lci',label:'LCI',indexer:'cdi',rate:0.9,taxExempt:true},10000,m,ind);const eq=grossEquivalent(lci.netAnnual,m);const cdb=simulateOption({id:'cdb',label:'CDB',indexer:'pre',rate:eq,taxExempt:false},10000,m,ind);assert.ok(Math.abs(cdb.net-lci.net)<0.01,`prazo ${m}: ${cdb.net} x ${lci.net}`);}});
 test('custódia do Tesouro Selic isenta até R$ 10 mil',()=>{const ind={selic:0.15,cdi:0.149,ipca12m:0.05};const o={id:'ts',label:'Tesouro Selic',indexer:'selic',rate:0,taxExempt:false,custodyAnnual:0.002,custodyExemptUpTo:10000};assert.equal(simulateOption(o,10000,12,ind).custody,0);assert.ok(Math.abs(simulateOption(o,15000,12,ind).custody-10)<1e-9);});
+test('sgsDateLabel trata data futura da Selic meta como vigente',()=>{assert.equal(sgsDateLabel('2026-12-09',false,'2026-12-05'),'vigente');assert.equal(sgsDateLabel('2026-12-03',false,'2026-12-05'),'dado de 03/12/2026');assert.equal(sgsDateLabel('2026-10-01',true,'2026-12-05'),'referência 10/2026');assert.equal(sgsDateLabel(null,false,'2026-12-05'),'');});

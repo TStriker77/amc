@@ -9,6 +9,8 @@ const clean=(list,max)=>[...new Set((Array.isArray(list)?list:[]).map(t=>String(
 function splitRequest(body){return {br:clean(body?.br,40),us:clean(body?.us,40)};}
 // Mensagem segura para o navegador: nunca repassa e.message de fetch (pode conter URL com token).
 function safeError(e){if(e?.name==='TimeoutError')return 'tempo esgotado';return /^HTTP \d{3}$/.test(e?.message??'')?e.message:'falha de rede';}
+// Executa fn em no máximo `limit` itens ao mesmo tempo (a brapi gratuita aceita 1 requisição simultânea).
+async function mapLimit(items,limit,fn){const out=new Array(items.length);let next=0;const worker=async()=>{while(next<items.length){const i=next++;out[i]=await fn(items[i],i);}};await Promise.all(Array.from({length:Math.max(1,Math.min(limit,items.length))},worker));return out;}
 
 // Edge Function "quotes": devolve preços (brapi para B3, Finnhub para EUA) e o dólar do BC.
 // As chaves ficam em Edge Function Secrets: BRAPI_TOKEN e FINNHUB_TOKEN. Só responde a usuário logado.
@@ -17,7 +19,7 @@ const PUBLISHABLE_KEY='sb_publishable_p1-htjF5BbDpHQa2VaSWnA_AtYVWBCA';
 const TTL=15*60*1000;
 const cache=new Map();
 async function cached(key,load){const hit=cache.get(key);if(hit&&Date.now()-hit.at<TTL)return hit.value;const value=await load();if(value!=null)cache.set(key,{at:Date.now(),value});return value;}
-async function getJson(url,headers={}){const res=await fetch(url,{headers,signal:AbortSignal.timeout(10000)});if(!res.ok)throw new Error(`HTTP ${res.status}`);return res.json();}
+async function getJson(url,headers={},retries=1){const res=await fetch(url,{headers,signal:AbortSignal.timeout(10000)});if(res.status===429&&retries>0){await res.body?.cancel();await new Promise(r=>setTimeout(r,1500));return getJson(url,headers,retries-1);}if(!res.ok)throw new Error(`HTTP ${res.status}`);return res.json();}
 Deno.serve(async req=>{
   const cors=corsHeaders(req.headers.get('Origin')??'');
   const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json'}});
@@ -35,7 +37,8 @@ Deno.serve(async req=>{
   if(us.length&&!finnhubToken)out.errors.push('FINNHUB_TOKEN não configurado na função.');
   const one=async(bucket,ticker,key,load)=>{try{const v=await cached(key,load);if(v)out[bucket][ticker]=v;else out.errors.push(`${ticker}: sem cotação.`);}catch(e){out.errors.push(`${ticker}: ${safeError(e)}`);}};
   await Promise.all([
-    ...(brapiToken?br.map(t=>one('br',t,'br:'+t,async()=>parseBrapi(await getJson(`https://brapi.dev/api/quote/${encodeURIComponent(t)}`,{Authorization:`Bearer ${brapiToken}`}),t))):[]),
+    // brapi gratuita: 1 requisição por vez.
+    brapiToken?mapLimit(br,1,t=>one('br',t,'br:'+t,async()=>parseBrapi(await getJson(`https://brapi.dev/api/quote/${encodeURIComponent(t)}`,{Authorization:`Bearer ${brapiToken}`}),t))):null,
     ...(finnhubToken?us.map(t=>one('us',t,'us:'+t,async()=>parseFinnhub(await getJson(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(t)}`,{'X-Finnhub-Token':finnhubToken})))):[]),
     us.length?(async()=>{try{out.usdBrl=await cached('ptax',async()=>parsePtax(await getJson('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/1?formato=json')));}catch(e){out.errors.push(`Dólar: ${safeError(e)}`);}})():null
   ]);

@@ -8,3 +8,5 @@ const clean=(list,max)=>[...new Set((Array.isArray(list)?list:[]).map(t=>String(
 export function splitRequest(body){return {br:clean(body?.br,40),us:clean(body?.us,40)};}
 // Mensagem segura para o navegador: nunca repassa e.message de fetch (pode conter URL com token).
 export function safeError(e){if(e?.name==='TimeoutError')return 'tempo esgotado';return /^HTTP \d{3}$/.test(e?.message??'')?e.message:'falha de rede';}
+// Executa fn em no máximo `limit` itens ao mesmo tempo (a brapi gratuita aceita 1 requisição simultânea).
+export async function mapLimit(items,limit,fn){const out=new Array(items.length);let next=0;const worker=async()=>{while(next<items.length){const i=next++;out[i]=await fn(items[i],i);}};await Promise.all(Array.from({length:Math.max(1,Math.min(limit,items.length))},worker));return out;}

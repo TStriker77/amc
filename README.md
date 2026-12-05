@@ -99,7 +99,7 @@ Abra index.html diretamente no navegador. A versão local usa local-app.js, com 
 
 ## Carteira privada (Supabase)
 
-A rota `#carteira` (link "Minha carteira") mostra a carteira pessoal do dono do site, só depois de login. As páginas públicas continuam sem login.
+Todo o site exige login (tela "Entrar" na abertura, mesmo usuário da carteira). O bloqueio é feito no navegador: os arquivos estáticos do GitHub Pages continuam acessíveis por URL, mas contêm só dados públicos de mercado. Os dados pessoais ficam no Supabase, protegidos por RLS. A rota `#carteira` (link "Minha carteira") mostra a carteira pessoal.
 
 - **Login e dados:** projeto Supabase `coysndnbjzdslkvvdduv`. O site usa apenas a publishable key (pública por design). As tabelas `operations`, `dividends` e `fixed_income` têm RLS: cada linha só é lida ou alterada pelo próprio usuário. Cadastro público desligado; existe um único usuário.
 - **Banco:** `supabase/schema.sql` (rodar no SQL Editor; pode ser rodado de novo).

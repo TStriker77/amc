@@ -19,11 +19,12 @@ Abra http://127.0.0.1:4173. Mantenha o processo aberto enquanto usa o site. Se j
 node --test
 node --check app.js
 node --check public-core.js
+node --check fixed-income-core.js
 ```
 
 ## GitHub Pages
 
-Envie os arquivos index.html, styles.css, app.js, public-core.js, catalog.json e .nojekyll para a raiz da branch principal. Em Settings → Pages, escolha Deploy from a branch, main e /(root). Não há build. Os caminhos relativos funcionam em repositórios com subpasta. O servidor Node é apenas para uso local; o GitHub Pages serve os arquivos estáticos.
+Envie os arquivos index.html, styles.css, app.js, public-core.js, fixed-income-core.js, catalog.json e .nojekyll para a raiz da branch principal. Em Settings → Pages, escolha Deploy from a branch, main e /(root). Não há build. Os caminhos relativos funcionam em repositórios com subpasta. O servidor Node é apenas para uso local; o GitHub Pages serve os arquivos estáticos.
 
 Não houve publicação automática. Um link 127.0.0.1 funciona apenas no computador de quem o abre. Para acesso por terceiros, publique no GitHub Pages e compartilhe o endereço fornecido por ele.
 
@@ -38,6 +39,8 @@ Nas páginas de PETR4, VALE3, ITUB4 e MGLU3, os endpoints v2 quote, profile, sta
 A documentação https://brapi.dev/faq/api-e-gratis-mesmo informa atraso aproximado de 30 minutos no plano gratuito. Limites e cobertura podem mudar. As páginas de análise agora mostram perfil, P/L, P/VP, DY informado, LPA, VPA, ROE, margens, EV/EBITDA, resumo financeiro e histórico ajustado de um mês quando retornados gratuitamente para os quatro ativos de teste. Dados ausentes permanecem vazios. Não há calendário de dividendos. A resposta financeira pode não informar moeda ou data-base: essa limitação é exibida e valores sem moeda são apresentados sem símbolo. O gráfico usa adjustedClose e oferece uma tabela acessível com os mesmos pontos. Não há scraping do Investidor10.
 
 Renda fixa é um guia por modalidade (Tesouro, CDB, LCI/LCA, CRI, CRA e debêntures), com fontes oficiais e descrições de emissor, remuneração, liquidez e riscos. Não são ofertas, taxas vigentes ou recomendações.
+
+No topo da página de renda fixa ficam os indicadores oficiais do Banco Central (API SGS: Selic meta 432, CDI 4389, IPCA 12 meses 13522, IPCA do mês 433) e a Selic real calculada como (1 + Selic) ÷ (1 + IPCA 12m) − 1. A consulta é feita pelo navegador na abertura da página, com cache de 30 minutos e botão de atualização; falhas aparecem como “—” com a hora da tentativa. Abaixo fica o comparador: valor, prazo e taxas de CDB/LC, LCI/LCA, IPCA+, prefixado, Tesouro Selic e poupança, com IR regressivo, custódia simplificada do Tesouro e equivalente bruto da LCI/LCA. É simulação com taxas constantes, não oferta. Os cálculos ficam em fixed-income-core.js (testado em fixed-income-core.test.js); as regras de IR e custódia têm data de conferência em RULES_CHECKED_AT.
 
 ## Dados pessoais e favoritos
 
@@ -92,4 +95,4 @@ A consulta abre com codigoCVM e tipoconsulta na página atual. A CVM pode exigir
 Para GitHub Pages, publique também cvm-companies.json junto aos arquivos estáticos.
 
 ### Abrir com dois cliques
-Abra index.html diretamente no navegador. A versão local usa local-app.js, com catálogo e cadastro CVM incluídos, sem servidor. Cotações externas exigem internet e podem ser restringidas pelo navegador ou provedor. Após alterar app.js, public-core.js, catalog.json ou cvm-companies.json, regenere com: node scripts/build-local.mjs. O acesso HTTP e o GitHub Pages continuam usando app.js como módulo.
+Abra index.html diretamente no navegador. A versão local usa local-app.js, com catálogo e cadastro CVM incluídos, sem servidor. Cotações externas exigem internet e podem ser restringidas pelo navegador ou provedor. Após alterar app.js, public-core.js, fixed-income-core.js, catalog.json ou cvm-companies.json, regenere com: node scripts/build-local.mjs. O acesso HTTP e o GitHub Pages continuam usando app.js como módulo.

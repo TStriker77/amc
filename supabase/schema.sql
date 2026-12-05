@@ -50,6 +50,7 @@ begin
     execute format('create policy "dono altera" on public.%I for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
     execute format('create policy "dono apaga" on public.%I for delete to authenticated using (user_id = auth.uid())', t);
     execute format('revoke all on public.%I from anon', t);
+    execute format('revoke all on public.%I from authenticated', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
   end loop;
 end $$;

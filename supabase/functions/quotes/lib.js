@@ -6,3 +6,5 @@ export function parseFinnhub(json){return Number.isFinite(json?.c)&&json.c>0?{pr
 export function parsePtax(rows){const r=Array.isArray(rows)?rows.at(-1):null;const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(r?.data??'');const v=Number(r?.valor);return m&&r.valor!==''&&Number.isFinite(v)?{value:v,date:`${m[3]}-${m[2]}-${m[1]}`}:null;}
 const clean=(list,max)=>[...new Set((Array.isArray(list)?list:[]).map(t=>String(t??'').trim().toUpperCase()).filter(t=>/^[A-Z0-9.]{1,12}$/.test(t)))].slice(0,max);
 export function splitRequest(body){return {br:clean(body?.br,40),us:clean(body?.us,40)};}
+// Mensagem segura para o navegador: nunca repassa e.message de fetch (pode conter URL com token).
+export function safeError(e){if(e?.name==='TimeoutError')return 'tempo esgotado';return /^HTTP \d{3}$/.test(e?.message??'')?e.message:'falha de rede';}

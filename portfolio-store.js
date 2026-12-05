@@ -9,8 +9,9 @@ const check=({data,error})=>{if(error)throw Error(error.message||'Erro no Supaba
 export async function getSession(){const c=await getClient();return check(await c.auth.getSession()).session;}
 export async function signIn(email,password){const c=await getClient();return check(await c.auth.signInWithPassword({email,password})).session;}
 export async function signOut(){const c=await getClient();check(await c.auth.signOut());}
-export async function resetPassword(email){const c=await getClient();check(await c.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'#carteira'}));}
-export async function loadPortfolio(){const c=await getClient();const [operations,dividends,fixedIncome]=await Promise.all([c.from('operations').select('*').order('date',{ascending:false}),c.from('dividends').select('*').order('date',{ascending:false}),c.from('fixed_income').select('*').order('name')].map(p=>p.then(check)));return {operations,dividends,fixedIncome};}
+export async function resetPassword(email){const c=await getClient();check(await c.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));}
+export async function updatePassword(password){const c=await getClient();check(await c.auth.updateUser({password}));}
+export async function loadPortfolio(){const c=await getClient();const [operations,dividends,fixedIncome]=await Promise.all([c.from('operations').select('*').order('date',{ascending:false}).order('created_at',{ascending:false}),c.from('dividends').select('*').order('date',{ascending:false}),c.from('fixed_income').select('*').order('name')].map(p=>p.then(check)));return {operations,dividends,fixedIncome};}
 export async function insertRow(table,row){const c=await getClient();return check(await c.from(table).insert(row).select().single());}
 export async function updateRow(table,id,patch){const c=await getClient();return check(await c.from(table).update(patch).eq('id',id).select().single());}
 export async function deleteRow(table,id){const c=await getClient();check(await c.from(table).delete().eq('id',id));}

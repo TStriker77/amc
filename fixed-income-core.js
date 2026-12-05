@@ -5,7 +5,7 @@ const IR_TABLE=[[180,0.225],[360,0.20],[720,0.175],[Infinity,0.15]];
 const POUPANCA_SELIC_LIMIT=0.085,POUPANCA_MONTHLY=0.005,POUPANCA_SELIC_SHARE=0.7;
 const DAYS_PER_MONTH=30.4375;
 const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
-export function parseBRNumber(text){const s=String(text??'').trim().replace(/\s/g,'');if(!/^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(s))return null;const n=Number(s.replace(/\./g,'').replace(',','.'));return Number.isFinite(n)?n:null;}
+export function parseBRNumber(text){const s=String(text??'').trim().replace(/\s/g,'');if(!/^-?([1-9]\d{0,2}(\.\d{3})+|\d+)(,\d+)?$/.test(s))return null;const n=Number(s.replace(/\./g,'').replace(',','.'));return Number.isFinite(n)?n:null;}
 export function irRate(days){return IR_TABLE.find(([limit])=>days<=limit)[1];}
 export function realRate(nominal,inflation){return (1+nominal)/(1+inflation)-1;}
 // CDI: aproximação linear sobre a taxa anual (cdi × %). Poupança: TR ignorada.
